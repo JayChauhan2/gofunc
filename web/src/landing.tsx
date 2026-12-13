@@ -185,7 +185,7 @@ function GitHubStarLink() {
   );
 }
 
-function LandingPrompt() {
+export function LandingPrompt() {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const reduceMotion = useReducedMotion();

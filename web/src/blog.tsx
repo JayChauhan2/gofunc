@@ -11,9 +11,8 @@ import {
   tagSlug,
 } from './blog/parse';
 import { posts } from './blog/posts';
-import { LandingHeader } from './landing';
+import { LandingHeader, LandingPrompt } from './landing';
 import { applyMeta, blogMeta, blogTagMeta, pageMeta } from './route-meta';
-import { LandingFooter } from './ui/landing-footer';
 
 const chip =
   'inline-flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[12px] font-medium text-neutral-600 no-underline hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-700 dark:hover:text-neutral-100';
@@ -26,7 +25,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="landing-frame">
         <LandingHeader />
         <main className="mx-auto w-full max-w-[880px] px-5 py-10 sm:px-8 sm:py-16">{children}</main>
-        <LandingFooter />
+        <LandingPrompt />
       </div>
     </div>
   );
