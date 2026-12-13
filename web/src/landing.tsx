@@ -346,6 +346,12 @@ export function LandingHeader() {
         aria-label="Main navigation"
         className="flex items-center gap-2 max-[540px]:gap-1.5 max-[380px]:gap-1"
       >
+        <Link
+          to="/blog"
+          className="px-2 text-[14px] font-medium text-neutral-600 no-underline hover:text-neutral-900 max-[540px]:hidden dark:text-neutral-400 dark:hover:text-neutral-100"
+        >
+          Blog
+        </Link>
         <ThemeToggle
           className={cn(
             navButton,

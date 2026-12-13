@@ -1,0 +1,202 @@
+import { ArrowLeft, ArrowRight, CalendarDays, Clock } from 'lucide-react';
+import { marked } from 'marked';
+import { useEffect, useMemo } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+import {
+  allTags,
+  type BlogPost,
+  formatDate,
+  readingMinutes,
+  relatedPosts,
+  tagSlug,
+} from './blog/parse';
+import { posts } from './blog/posts';
+import { LandingHeader } from './landing';
+import { applyMeta, blogMeta, blogTagMeta, pageMeta } from './route-meta';
+import { LandingFooter } from './ui/landing-footer';
+
+const chip =
+  'inline-flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[12px] font-medium text-neutral-600 no-underline hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-700 dark:hover:text-neutral-100';
+const activeChip =
+  'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-500/10 dark:text-blue-300';
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="landing-page">
+      <div className="landing-frame">
+        <LandingHeader />
+        <main className="mx-auto w-full max-w-[880px] px-5 py-10 sm:px-8 sm:py-16">{children}</main>
+        <LandingFooter />
+      </div>
+    </div>
+  );
+}
+
+// Card layout adapted from BlogCard in ramxcodes/sleek-portfolio (MIT).
+function BlogCard({ post }: { post: BlogPost }) {
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
+      <Link to={`/blog/${post.slug}`} className="block aspect-video overflow-hidden" tabIndex={-1}>
+        <img
+          src={post.image}
+          alt={post.imageAlt}
+          loading="lazy"
+          className="size-full object-cover object-top"
+        />
+      </Link>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <Link to={`/blog/${post.slug}`} className="no-underline">
+          <h2 className="m-0 line-clamp-2 text-[19px] leading-snug font-semibold text-neutral-900 group-hover:text-blue-600 dark:text-neutral-100 dark:group-hover:text-blue-400">
+            {post.title}
+          </h2>
+        </Link>
+        <p className="m-0 line-clamp-3 text-[14px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+          {post.description}
+        </p>
+        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+          {post.tags.slice(0, 3).map((tag) => (
+            <Link key={tag} to={`/blog/tag/${tagSlug(tag)}`} className={chip}>
+              {tag}
+            </Link>
+          ))}
+          {post.tags.length > 3 && <span className={chip}>+{post.tags.length - 3} more</span>}
+        </div>
+        <div className="flex items-center justify-between gap-2 pt-2 text-[13px] text-neutral-500 dark:text-neutral-400">
+          <time dateTime={post.date} className="inline-flex items-center gap-1.5">
+            <CalendarDays size={14} aria-hidden="true" />
+            {formatDate(post.date)}
+          </time>
+          <Link
+            to={`/blog/${post.slug}`}
+            className="inline-flex items-center gap-1.5 text-neutral-600 underline-offset-4 hover:underline dark:text-neutral-300"
+          >
+            Read more <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function BlogIndex() {
+  const { tag: tagParam } = useParams();
+  const tags = allTags(posts);
+  const tag = tagParam ? tags.find((item) => tagSlug(item) === tagParam) : undefined;
+  const shown = tag ? posts.filter((post) => post.tags.includes(tag)) : posts;
+  useEffect(() => {
+    applyMeta(tag ? blogTagMeta(tag, tagSlug(tag)) : pageMeta('/blog'));
+  }, [tag]);
+  if (tagParam && !tag) return <Navigate to="/blog" replace />;
+  return (
+    <Shell>
+      <p className="m-0 text-[12px] tracking-[0.08em] text-neutral-500 uppercase dark:text-neutral-400">
+        Blog
+      </p>
+      <h1 className="mt-2 mb-3 text-[clamp(28px,4vw,40px)] font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+        {tag ? `${tag} articles` : 'Guides for seeing what your Go code does'}
+      </h1>
+      <p className="mb-8 max-w-[60ch] text-[15px] leading-[1.7] text-neutral-600 dark:text-neutral-400">
+        Walkthroughs for learning Go concurrency and debugging real programs with execution traces,
+        pprof and the gofunc lab.
+      </p>
+      <nav aria-label="Blog tags" className="mb-8 flex flex-wrap gap-2">
+        <Link to="/blog" className={`${chip} ${tag ? '' : activeChip}`}>
+          All
+        </Link>
+        {tags.map((item) => (
+          <Link
+            key={item}
+            to={`/blog/tag/${tagSlug(item)}`}
+            aria-current={item === tag ? 'page' : undefined}
+            className={`${chip} ${item === tag ? activeChip : ''}`}
+          >
+            {item}
+          </Link>
+        ))}
+      </nav>
+      <div className="grid gap-6 sm:grid-cols-2">
+        {shown.map((post) => (
+          <BlogCard key={post.slug} post={post} />
+        ))}
+      </div>
+    </Shell>
+  );
+}
+
+export function BlogArticle() {
+  const { slug } = useParams();
+  const post = posts.find((item) => item.slug === slug);
+  const html = useMemo(() => (post ? (marked.parse(post.body) as string) : ''), [post]);
+  useEffect(() => {
+    if (post) applyMeta(blogMeta(post));
+  }, [post]);
+  if (!post) return <Navigate to="/blog" replace />;
+  const related = relatedPosts(posts, post);
+  return (
+    <Shell>
+      <Link
+        to="/blog"
+        className="mb-8 inline-flex items-center gap-1.5 text-[13px] text-neutral-500 no-underline hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+      >
+        <ArrowLeft size={14} aria-hidden="true" /> Back to blog
+      </Link>
+      <article>
+        <header className="mb-8">
+          <div className="mb-4 flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <Link key={tag} to={`/blog/tag/${tagSlug(tag)}`} className={chip}>
+                {tag}
+              </Link>
+            ))}
+          </div>
+          <h1 className="m-0 text-[clamp(30px,4.6vw,46px)] leading-[1.15] font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            {post.title}
+          </h1>
+          <p className="mt-4 mb-5 text-[17px] leading-[1.6] text-neutral-600 dark:text-neutral-400">
+            {post.description}
+          </p>
+          <div className="flex flex-wrap gap-4 text-[13px] text-neutral-500 dark:text-neutral-400">
+            <time dateTime={post.date} className="inline-flex items-center gap-1.5">
+              <CalendarDays size={14} aria-hidden="true" />
+              {formatDate(post.date)}
+            </time>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock size={14} aria-hidden="true" />
+              {readingMinutes(post.body)} min read
+            </span>
+          </div>
+        </header>
+        <img
+          src={post.image}
+          alt={post.imageAlt}
+          className="mb-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800"
+        />
+        <div
+          className="text-[16px] leading-[1.8] text-neutral-700 dark:text-neutral-300 [&_a]:text-blue-600 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] dark:[&_code]:bg-neutral-800 [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-[18px] [&_h3]:font-medium [&_h3]:text-neutral-900 dark:[&_h3]:text-neutral-100 [&_img]:my-6 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 dark:[&_img]:border-neutral-800 [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_pre]:mb-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-neutral-200 [&_pre]:bg-neutral-50 [&_pre]:p-4 [&_pre]:text-[14px] [&_pre]:leading-[1.7] dark:[&_pre]:border-neutral-800 dark:[&_pre]:bg-neutral-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: posts are Markdown files committed to this repo.
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </article>
+      {related.length > 0 && (
+        <section className="mt-16 border-t border-neutral-200 pt-10 dark:border-neutral-800">
+          <h2 className="mb-6 text-[20px] font-medium text-neutral-900 dark:text-neutral-100">
+            Related posts
+          </h2>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {related.map((item) => (
+              <BlogCard key={item.slug} post={item} />
+            ))}
+          </div>
+        </section>
+      )}
+      <p className="mt-12">
+        <Link
+          to="/blog"
+          className="inline-flex items-center gap-1.5 text-[14px] text-blue-600 dark:text-blue-400"
+        >
+          View all posts <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </p>
+    </Shell>
+  );
+}

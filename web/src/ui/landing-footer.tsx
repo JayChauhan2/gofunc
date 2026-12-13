@@ -166,6 +166,7 @@ export function LandingFooter() {
             <Link to="/lab/challenges">Challenges</Link>
             <Link to="/lab/tools">Runtime tools</Link>
             <Link to="/vs/go-tool-trace">Compare</Link>
+            <Link to="/blog">Blog</Link>
           </div>
           <div>
             <span>Build</span>
