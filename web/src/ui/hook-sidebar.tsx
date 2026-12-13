@@ -1,4 +1,3 @@
-// Adapted from Rare UI's HookSidebar: plain buttons instead of Next.js routes.
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '../lib/utils';
