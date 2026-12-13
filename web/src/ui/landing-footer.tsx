@@ -1,7 +1,8 @@
 import { decompressFrames, type ParsedFrame, parseGIF } from 'gifuct-js';
-import { ArrowUpRight, Coffee } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { CoffeeButton } from './coffee-button';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
 export function LandingFooter() {
@@ -208,21 +209,14 @@ export function LandingFooter() {
         </div>
       </div>
       <div className="footer-bottom pt-3!">
-        <div className="flex items-center gap-3">
-          <a
-            href="https://buymeacoffee.com/atharvamhaz"
-            aria-label="Buy me a coffee"
-            title="Buy me a coffee"
-            className="footer-motion"
-          >
-            <Coffee size={18} aria-hidden="true" />
-          </a>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="footer-maker gap-0!">
             <span>
               Curated by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a>
             </span>
             <span className="footer-note">© {new Date().getFullYear()} All Rights Reserved</span>
           </div>
+          <CoffeeButton className="min-h-9! px-3! py-1.5! text-[13px]!" />
         </div>
         <span className="flex flex-wrap gap-x-3">
           <a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a>
