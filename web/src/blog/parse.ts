@@ -54,7 +54,16 @@ export function publishedPosts(posts: BlogPost[]) {
 }
 
 export function allTags(posts: BlogPost[]) {
-  return [...new Set(posts.flatMap((post) => post.tags))].sort((a, b) => a.localeCompare(b));
+  const tags = [...new Set(posts.flatMap((post) => post.tags))].sort((a, b) => a.localeCompare(b));
+  // Two spellings of one tag would share a /blog/tag/ URL, so fail the build instead.
+  const seen = new Map<string, string>();
+  for (const tag of tags) {
+    const other = seen.get(tagSlug(tag));
+    if (other)
+      throw new Error(`Blog tags "${other}" and "${tag}" share the URL /blog/tag/${tagSlug(tag)}`);
+    seen.set(tagSlug(tag), tag);
+  }
+  return tags;
 }
 
 // Posts that share the most tags come first, newest breaking ties.

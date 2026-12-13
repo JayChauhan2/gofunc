@@ -343,7 +343,10 @@ function blogIndexPage(tag?: string): Page {
     meta,
     body,
     schema,
-    lastmod: shown[0]?.updated ?? shown[0]?.date,
+    lastmod: shown
+      .map((post) => post.updated ?? post.date)
+      .sort()
+      .at(-1),
     text: meta.description,
   };
 }
