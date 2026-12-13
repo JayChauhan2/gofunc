@@ -10,6 +10,7 @@ export type BlogPost = {
   date: string;
   updated?: string;
   published: boolean;
+  featured: boolean;
   body: string;
 };
 
@@ -35,6 +36,7 @@ export function parsePost(slug: string, source: string): BlogPost {
     date: fields.date,
     updated: fields.updated,
     published: fields.published !== 'false',
+    featured: fields.featured === 'true',
     body: rest.join('---').trim(),
   };
 }
