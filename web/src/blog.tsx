@@ -16,6 +16,7 @@ import { LandingHeader, LandingPrompt } from './landing';
 import { cn } from './lib/utils';
 import { applyMeta, blogMeta, blogTagMeta, pageMeta } from './route-meta';
 import { HookSidebar } from './ui/hook-sidebar';
+import { LandingFooter } from './ui/landing-footer';
 
 const author = 'Atharva Mhaske';
 const tagPill =
@@ -33,6 +34,7 @@ function Shell({ children, className }: { children: React.ReactNode; className?:
         <main className={cn('mx-auto w-full max-w-[880px] px-5 py-10 sm:px-8 sm:py-16', className)}>
           {children}
         </main>
+        <LandingFooter />
         <LandingPrompt />
       </div>
     </div>
