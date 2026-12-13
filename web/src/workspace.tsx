@@ -54,6 +54,7 @@ import { Flamegraph, packageColor } from './flamegraph';
 import type { Event, Lab, Profile, Report, Segment } from './model';
 import {
   importJSON,
+  invitedRunnerUnreachable,
   modes,
   ns,
   runErrorMessage,
@@ -866,6 +867,7 @@ export default function App() {
     setBusy(true);
     setError('');
     controller.current = new AbortController();
+    const pairing = paired;
     try {
       let request: Record<string, unknown> = {
         mode,
@@ -913,9 +915,10 @@ export default function App() {
       if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
       accept(importJSON(data));
     } catch (e) {
-      const message = runErrorMessage(e);
-      // The runner is gone, so drop the stale pairing and offer to reconnect.
-      if (message === runnerUnreachable) setPaired(undefined);
+      const message = runErrorMessage(e, local);
+      // The runner is gone, so drop the pairing this request used, unless a newer one replaced it.
+      if (message === runnerUnreachable && pairing)
+        setPaired((current) => (current === pairing ? undefined : current));
       setError(message);
     } finally {
       setBusy(false);
@@ -1504,7 +1507,7 @@ export default function App() {
                   <p className="m-0! text-[13px]! font-medium! leading-5! text-neutral-900! dark:text-neutral-100!">
                     {error.startsWith('To execute,')
                       ? 'Connect a runner to execute Go'
-                      : error === runnerUnreachable
+                      : [runnerUnreachable, invitedRunnerUnreachable].includes(error)
                         ? 'Runner not reachable'
                         : 'Could not complete this action'}
                   </p>
@@ -1513,7 +1516,8 @@ export default function App() {
                       ? 'Use your local runner or an invited runner. Imported captures stay in this browser.'
                       : error}
                   </p>
-                  {(error.startsWith('To execute,') || error === runnerUnreachable) && (
+                  {(error.startsWith('To execute,') ||
+                    [runnerUnreachable, invitedRunnerUnreachable].includes(error)) && (
                     <button
                       type="button"
                       className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-1 text-[12px]! font-medium! text-blue-600! dark:text-neutral-100! shadow-sm hover:bg-blue-50 dark:hover:bg-neutral-800"
