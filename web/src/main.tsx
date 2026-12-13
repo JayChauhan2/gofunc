@@ -8,6 +8,7 @@ import { ComparePage } from './compare';
 import { Landing, PolicyPage } from './landing';
 import { McpPage } from './mcp-page';
 import { applyMeta, pageMeta } from './route-meta';
+import { AgentView } from './ui/agent-view';
 import './style.css';
 
 const landingSections: Record<string, string> = {
@@ -71,6 +72,7 @@ function AppRoutes() {
   return (
     <>
       <NavigationScroll />
+      <AgentView />
       {publicSite && <Analytics />}
       <Suspense
         fallback={
