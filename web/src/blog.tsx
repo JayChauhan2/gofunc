@@ -53,14 +53,14 @@ function BlogCard({ post }: { post: BlogPost }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="group flex h-full flex-col border border-neutral-200 bg-white no-underline transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-600"
+      className="group flex h-full flex-col border border-neutral-200 bg-white no-underline dark:border-neutral-800 dark:bg-neutral-950"
     >
       <div className="aspect-[16/10] overflow-hidden border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
         <img
           src={post.image}
           alt={post.imageAlt}
           loading="lazy"
-          className="size-full object-cover object-left-top transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="size-full object-cover object-left-top"
         />
       </div>
       <div className="flex flex-1 flex-col p-6">
@@ -69,7 +69,7 @@ function BlogCard({ post }: { post: BlogPost }) {
             {post.tags[0]}
           </span>
         )}
-        <h3 className="m-0 text-[19px] leading-[1.25] font-normal tracking-tight text-neutral-900 dark:text-neutral-100">
+        <h3 className="m-0 text-[19px] leading-[1.25] font-normal tracking-tight text-neutral-900 transition-colors duration-150 group-hover:text-blue-600 dark:text-neutral-100 dark:group-hover:text-blue-400">
           {post.title}
         </h3>
         <div className="mt-auto flex items-center justify-between pt-8 text-[14px] text-neutral-500 dark:text-neutral-400">
@@ -85,7 +85,7 @@ function BlogCard({ post }: { post: BlogPost }) {
           <ChevronRight
             size={16}
             aria-hidden="true"
-            className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-neutral-900 motion-reduce:transition-none dark:group-hover:text-neutral-100"
+            className="transition-colors duration-150 group-hover:text-blue-600 dark:group-hover:text-blue-400"
           />
         </div>
       </div>
@@ -106,7 +106,7 @@ function FeaturedPost({ post }: { post: BlogPost }) {
         >
           {shortDate(post.date)}
         </time>
-        <h2 className="mt-5 mb-0 max-w-[18ch] text-[clamp(28px,3.2vw,40px)] leading-[1.12] font-light tracking-tight text-white">
+        <h2 className="mt-5 mb-0 max-w-[18ch] text-[clamp(28px,3.2vw,40px)] leading-[1.12] font-light tracking-tight text-white transition-colors duration-150 group-hover:text-blue-400">
           {post.title}
         </h2>
         <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-12 text-[14px] text-neutral-300">
@@ -116,12 +116,12 @@ function FeaturedPost({ post }: { post: BlogPost }) {
               {post.tags[0]}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 group-hover:text-white">
+          <span className="inline-flex items-center gap-1.5">
             Read article
             <ChevronRight
               size={15}
               aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              className="transition-colors duration-150 group-hover:text-blue-400"
             />
           </span>
         </div>
