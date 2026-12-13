@@ -4,10 +4,9 @@ import { Link } from 'react-router';
 import { cn } from '../lib/utils';
 
 // Keyboard opens skip motion: html[data-motion-input] is set in main.tsx.
-const noKeyboardMotion =
-  '[[data-motion-input=keyboard]_&]:animate-none [[data-motion-input=keyboard]_&]:transition-none';
+const noKeyboardMotion = '[[data-motion-input=keyboard]_&]:transition-none';
 const item = cn(
-  'group/item flex items-center gap-2.5 rounded-md px-3 py-2 text-[14px] text-neutral-800 no-underline outline-none animate-menu-item transition-colors duration-150 data-[highlighted]:bg-neutral-100 data-[highlighted]:text-neutral-950 dark:text-neutral-200 dark:data-[highlighted]:bg-neutral-800 dark:data-[highlighted]:text-neutral-50',
+  'group/item flex items-center gap-2.5 rounded-md px-3 py-2 text-[14px] text-neutral-800 no-underline outline-none transition-colors duration-150 data-[highlighted]:bg-neutral-100 data-[highlighted]:text-neutral-950 dark:text-neutral-200 dark:data-[highlighted]:bg-neutral-800 dark:data-[highlighted]:text-neutral-50',
   noKeyboardMotion,
 );
 const icon =
@@ -43,13 +42,8 @@ export function ResourcesMenu({ className }: { className?: string }) {
               noKeyboardMotion,
             )}
           >
-            {links.map(({ to, label, Icon }, index) => (
-              <Menu.LinkItem
-                key={to}
-                render={<Link to={to} />}
-                className={item}
-                style={{ animationDelay: `${40 + index * 30}ms` }}
-              >
+            {links.map(({ to, label, Icon }) => (
+              <Menu.LinkItem key={to} render={<Link to={to} />} className={item}>
                 <Icon aria-hidden="true" className={icon} />
                 {label}
               </Menu.LinkItem>
