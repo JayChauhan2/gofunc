@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Clock, UserRound } from 'lucide-react';
 import { marked } from 'marked';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,6 +19,13 @@ import { HookSidebar } from './ui/hook-sidebar';
 import { LandingFooter } from './ui/landing-footer';
 
 const author = 'Atharva Mhaske';
+const shortDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 const tagPill =
   'inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-[12px] leading-none font-medium text-blue-700 no-underline ring-1 ring-blue-600/10 ring-inset transition-colors hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20 dark:hover:bg-blue-500/20';
 const filterPill =
@@ -66,7 +73,15 @@ function BlogCard({ post }: { post: BlogPost }) {
           {post.title}
         </h3>
         <div className="mt-auto flex items-center justify-between pt-8 text-[14px] text-neutral-500 dark:text-neutral-400">
-          <span>{author}</span>
+          <span className="flex flex-col gap-1">
+            <span>By {author}</span>
+            <time
+              dateTime={post.date}
+              className="font-mono text-[11px] tracking-[0.08em] text-neutral-400 uppercase dark:text-neutral-500"
+            >
+              {shortDate(post.date)}
+            </time>
+          </span>
           <ChevronRight
             size={16}
             aria-hidden="true"
@@ -89,7 +104,7 @@ function FeaturedPost({ post }: { post: BlogPost }) {
           dateTime={post.date}
           className="font-mono text-[13px] tracking-[0.08em] text-neutral-400"
         >
-          {formatDate(post.date)}
+          {shortDate(post.date)}
         </time>
         <h2 className="mt-5 mb-0 max-w-[18ch] text-[clamp(28px,3.2vw,40px)] leading-[1.12] font-light tracking-tight text-white">
           {post.title}
@@ -302,6 +317,10 @@ export function BlogArticle() {
               {post.description}
             </p>
             <div className="flex flex-wrap gap-4 text-[13px] text-neutral-500 dark:text-neutral-400">
+              <span className="inline-flex items-center gap-1.5">
+                <UserRound size={14} aria-hidden="true" />
+                By {author}
+              </span>
               <time dateTime={post.date} className="inline-flex items-center gap-1.5">
                 <CalendarDays size={14} aria-hidden="true" />
                 {formatDate(post.date)}
