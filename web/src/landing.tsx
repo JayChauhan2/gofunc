@@ -14,7 +14,6 @@ import {
   HeroDitheringRoot,
   HeroDitheringVisual,
 } from './ui/hero-dithering';
-import { LandingBlog } from './ui/landing-blog';
 import { LandingFAQ } from './ui/landing-faq';
 import { LandingFooter } from './ui/landing-footer';
 import { LandingLearn } from './ui/landing-learn';
@@ -473,7 +472,6 @@ export function Landing() {
               </p>
             </div>
           </section>
-          <LandingBlog />
           <LandingFAQ />
         </main>
         <LandingFooter />
