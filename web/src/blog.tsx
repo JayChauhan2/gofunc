@@ -151,12 +151,12 @@ export function BlogIndex() {
   return (
     <Shell className="max-w-[1120px]">
       <h1 className="m-0 text-[clamp(36px,5.5vw,60px)] leading-[1.05] font-normal tracking-tight text-neutral-900 dark:text-neutral-100">
-        {tag ?? 'The latest from gofunc'}
+        {tag ?? 'Notes from the runtime'}
       </h1>
       <p className="mt-4 mb-8 max-w-[60ch] text-[16px] leading-[1.7] text-neutral-600 dark:text-neutral-400">
         {tag
           ? `Articles tagged ${tag}.`
-          : 'Guides, runtime deep dives and release notes for seeing what your Go code does.'}
+          : 'What your goroutines do when nobody is watching. Traced, explained and fixed.'}
       </p>
       <nav aria-label="Blog tags" className="mb-10 flex flex-wrap gap-2">
         <Link to="/blog" className={cn(filterPill, !tag && activeFilterPill)}>
