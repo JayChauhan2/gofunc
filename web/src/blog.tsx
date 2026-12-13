@@ -20,7 +20,7 @@ import { LandingFooter } from './ui/landing-footer';
 
 const author = 'Atharva Mhaske';
 const tagPill =
-  'relative z-10 inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-[12px] leading-none font-medium text-blue-700 no-underline ring-1 ring-blue-600/10 ring-inset transition-colors hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20 dark:hover:bg-blue-500/20';
+  'inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-[12px] leading-none font-medium text-blue-700 no-underline ring-1 ring-blue-600/10 ring-inset transition-colors hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20 dark:hover:bg-blue-500/20';
 const filterPill =
   'inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-medium text-neutral-600 no-underline ring-1 ring-neutral-200 ring-inset transition-colors hover:text-neutral-900 hover:ring-neutral-300 dark:text-neutral-400 dark:ring-neutral-800 dark:hover:text-neutral-100 dark:hover:ring-neutral-700';
 const activeFilterPill =
@@ -44,8 +44,11 @@ function Shell({ children, className }: { children: React.ReactNode; className?:
 // Card layout adapted from BlogCard in ramxcodes/sleek-portfolio (MIT).
 function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-colors hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-700">
-      <div className="aspect-video overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
+    <Link
+      to={`/blog/${post.slug}`}
+      className="group flex h-full flex-col border border-neutral-200 bg-white no-underline transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-600"
+    >
+      <div className="aspect-[16/10] overflow-hidden border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
         <img
           src={post.image}
           alt={post.imageAlt}
@@ -53,42 +56,25 @@ function BlogCard({ post }: { post: BlogPost }) {
           className="size-full object-cover object-left-top transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex flex-wrap gap-1.5">
-          {post.tags.slice(0, 2).map((tag) => (
-            <Link key={tag} to={`/blog/tag/${tagSlug(tag)}`} className={tagPill}>
-              {tag}
-            </Link>
-          ))}
-          {post.tags.length > 2 && (
-            <span className="inline-flex items-center rounded-full px-2 py-1 text-[12px] leading-none text-neutral-500 ring-1 ring-neutral-200 ring-inset dark:text-neutral-400 dark:ring-neutral-800">
-              +{post.tags.length - 2}
-            </span>
-          )}
-        </div>
-        <h3 className="mt-4 mb-2 text-[18px] leading-snug font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
-          <Link to={`/blog/${post.slug}`} className="no-underline after:absolute after:inset-0">
-            {post.title}
-          </Link>
-        </h3>
-        <p className="m-0 line-clamp-2 text-[14px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-          {post.description}
-        </p>
-        <div className="mt-auto flex items-center justify-between pt-5 text-[13px] text-neutral-500 dark:text-neutral-400">
-          <time dateTime={post.date} className="font-mono text-[12px] tracking-wide uppercase">
-            {formatDate(post.date)}
-          </time>
-          <span className="inline-flex items-center gap-1 font-medium text-neutral-700 group-hover:text-neutral-950 dark:text-neutral-300 dark:group-hover:text-white">
-            Read
-            <ArrowRight
-              size={14}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            />
+      <div className="flex flex-1 flex-col p-6">
+        {post.tags[0] && (
+          <span className="mb-3 font-mono text-[11px] tracking-[0.12em] text-blue-600 uppercase dark:text-blue-400">
+            {post.tags[0]}
           </span>
+        )}
+        <h3 className="m-0 text-[19px] leading-[1.25] font-normal tracking-tight text-neutral-900 dark:text-neutral-100">
+          {post.title}
+        </h3>
+        <div className="mt-auto flex items-center justify-between pt-8 text-[14px] text-neutral-500 dark:text-neutral-400">
+          <span>{author}</span>
+          <ChevronRight
+            size={16}
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-neutral-900 motion-reduce:transition-none dark:group-hover:text-neutral-100"
+          />
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
 
@@ -96,29 +82,26 @@ function FeaturedPost({ post }: { post: BlogPost }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="group mb-14 grid overflow-hidden rounded-2xl border border-neutral-200 no-underline md:grid-cols-2 dark:border-neutral-800"
+      className="group mb-14 grid border border-neutral-900 bg-neutral-950 no-underline md:grid-cols-[1fr_1.05fr] dark:border-neutral-800"
     >
-      <div className="order-2 flex flex-col bg-neutral-950 p-7 sm:p-10 md:order-1">
+      <div className="order-2 flex flex-col p-7 sm:p-10 md:order-1 md:min-h-[380px]">
         <time
           dateTime={post.date}
-          className="font-mono text-[13px] tracking-wide text-neutral-400 uppercase"
+          className="font-mono text-[13px] tracking-[0.08em] text-neutral-400"
         >
           {formatDate(post.date)}
         </time>
-        <h2 className="mt-4 mb-0 text-[clamp(26px,3vw,36px)] leading-[1.15] font-normal tracking-tight text-white">
+        <h2 className="mt-5 mb-0 max-w-[18ch] text-[clamp(28px,3.2vw,40px)] leading-[1.12] font-light tracking-tight text-white">
           {post.title}
         </h2>
-        <p className="mt-4 mb-0 line-clamp-3 text-[15px] leading-relaxed text-neutral-400">
-          {post.description}
-        </p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-10 text-[14px] text-neutral-300">
+        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-12 text-[14px] text-neutral-300">
           <span>By {author}</span>
           {post.tags[0] && (
-            <span className="bg-blue-500 px-2 py-1 font-mono text-[11px] leading-none font-medium tracking-wider text-white uppercase">
+            <span className="bg-blue-500 px-2 py-1 font-mono text-[11px] leading-none tracking-[0.12em] text-white uppercase">
               {post.tags[0]}
             </span>
           )}
-          <span className="inline-flex items-center gap-1 group-hover:text-white sm:ml-auto">
+          <span className="inline-flex items-center gap-1.5 group-hover:text-white">
             Read article
             <ChevronRight
               size={15}
@@ -128,11 +111,11 @@ function FeaturedPost({ post }: { post: BlogPost }) {
           </span>
         </div>
       </div>
-      <div className="order-1 aspect-video overflow-hidden bg-neutral-100 md:order-2 md:aspect-auto dark:bg-neutral-900">
+      <div className="order-1 flex items-center border-neutral-800 md:order-2 md:border-l">
         <img
           src={post.image}
           alt={post.imageAlt}
-          className="size-full object-cover object-left-top transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+          className="aspect-video w-full bg-white object-cover object-left-top"
         />
       </div>
     </Link>
@@ -177,7 +160,7 @@ export function BlogIndex() {
       </nav>
       {featured && <FeaturedPost post={featured} />}
       {rest.length > 0 && (
-        <section aria-label="More articles" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label="More articles" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {rest.map((post) => (
             <BlogCard key={post.slug} post={post} />
           ))}
