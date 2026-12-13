@@ -230,16 +230,16 @@ function LandingPrompt() {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss lab prompt"
+        aria-label="Dismiss sponsor prompt"
         className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 focus-visible:outline-2"
       >
         <X size={15} />
       </button>
       <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">
-        Try a Go experiment
+        Support gofunc
       </h2>
       <p className="mt-1 text-sm leading-snug text-neutral-600 dark:text-neutral-400">
-        Follow a goroutine through its first run.
+        gofunc is free and open source. Sponsoring keeps it that way.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <a href={repository} aria-label="Star gofunc on GitHub" className={socialAction}>
@@ -252,12 +252,12 @@ function LandingPrompt() {
         >
           <span aria-hidden="true">𝕏</span> Follow
         </a>
-        <Link
-          to="/lab"
-          className="landing-button primary col-span-2 mt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)]"
+        <a
+          href="https://github.com/sponsors/atharvamhaske"
+          className="landing-button primary col-span-2 mt-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)]"
         >
-          Try now <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
+          ❤️ Sponsor on GitHub <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
       </div>
     </motion.aside>
   );
