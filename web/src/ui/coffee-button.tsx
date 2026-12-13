@@ -7,7 +7,10 @@ export function CoffeeButton({ className }: { className?: string }) {
   return (
     <a
       href="https://buymeacoffee.com/atharvamhaz"
-      className={cn('landing-button group gap-2.5! text-[var(--landing-ink)] no-underline!', className)}
+      className={cn(
+        'landing-button group gap-2.5! text-[var(--landing-ink)] no-underline!',
+        className,
+      )}
     >
       <svg
         viewBox="0 0 24 24"
