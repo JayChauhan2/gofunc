@@ -178,6 +178,7 @@ export function LandingFooter() {
             <a href={repository}>
               GitHub <ArrowUpRight size={13} />
             </a>
+            <Link to={{ search: '?view=agent' }}>Agent view</Link>
           </div>
           <div>
             <span>Support</span>

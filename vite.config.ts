@@ -404,6 +404,21 @@ function allPages() {
   ];
 }
 
+const markdownPath = (path: string) => (path === '/' ? '/index.md' : `${path}.md`);
+const hasMarkdown = (page: Page) => Boolean(page.text) && !noindexPaths.has(page.path);
+const pageMarkdown = (page: Page) =>
+  `# ${page.meta.name}\n\nSource: ${page.meta.url}\n\n${page.text.trim().replaceAll('](/', `](${site}/`)}\n`;
+
+function llmsIndex() {
+  const blog = posts.map(
+    (post) => `- [${post.title}](${site}/blog/${post.slug}): ${post.description}`,
+  );
+  return readFileSync('web/llms.txt', 'utf8').replace(
+    '\n## Docs',
+    `\n## Blog\n\n${blog.join('\n')}\n\nEvery page also has a Markdown version at the same URL plus \`.md\`, for example ${site}/blog/${posts[0]?.slug ?? ''}.md.\n\n## Docs`,
+  );
+}
+
 function pageHTML(template: string, page: Page) {
   const { title, description, url } = page.meta;
   const schema = page.schema.length
@@ -422,7 +437,10 @@ function pageHTML(template: string, page: Page) {
     .replaceAll('__PAGE_TITLE__', escapeHTML(title))
     .replaceAll('__PAGE_DESCRIPTION__', escapeHTML(description))
     .replaceAll('__PAGE_URL__', escapeHTML(url))
-    .replace('</head>', `${schema}${guard}</head>`)
+    .replace(
+      '</head>',
+      `${hasMarkdown(page) ? `<link rel="alternate" type="text/markdown" href="${markdownPath(page.path)}" title="${escapeHTML(page.meta.name)} as Markdown">` : ''}${schema}${guard}</head>`,
+    )
     .replace(
       '<div id="root"></div>',
       `<div id="root"><main>${page.body}${about}${siteNav}</main></div>`,
@@ -472,6 +490,21 @@ function routePages(): Plugin {
   return {
     name: 'gofunc-route-pages',
     enforce: 'post',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+        if (path === '/llms.txt') {
+          response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          response.end(llmsIndex());
+          return;
+        }
+        if (!path.endsWith('.md')) return next();
+        const page = allPages().find((item) => markdownPath(item.path) === path);
+        if (!page || !hasMarkdown(page)) return next();
+        response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        response.end(pageMarkdown(page));
+      });
+    },
     configurePreviewServer(server) {
       const paths = new Set(allPages().map((page) => page.path));
       server.middlewares.use((request, _, next) => {
@@ -517,6 +550,13 @@ function routePages(): Plugin {
           source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
         });
         this.emitFile({ type: 'asset', fileName: 'llms-full.txt', source: llmsFull(pages) });
+        this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsIndex() });
+        for (const page of pages.filter(hasMarkdown))
+          this.emitFile({
+            type: 'asset',
+            fileName: markdownPath(page.path).slice(1),
+            source: pageMarkdown(page),
+          });
       },
     },
   };
