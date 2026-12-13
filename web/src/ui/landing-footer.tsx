@@ -180,6 +180,15 @@ export function LandingFooter() {
             </a>
           </div>
           <div>
+            <span>Support</span>
+            <a href="https://github.com/sponsors/atharvamhaske">
+              Sponsor <ArrowUpRight size={13} />
+            </a>
+            <a href="https://buymeacoffee.com/atharvamhaz">
+              Buy me a coffee <ArrowUpRight size={13} />
+            </a>
+          </div>
+          <div>
             <span>Legal</span>
             <Link to="/terms">Terms of use</Link>
             <Link to="/data-policy">Data policy</Link>
