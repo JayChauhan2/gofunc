@@ -13,19 +13,28 @@ import {
 } from './blog/parse';
 import { posts } from './blog/posts';
 import { LandingHeader, LandingPrompt } from './landing';
+import { cn } from './lib/utils';
 import { applyMeta, blogMeta, blogTagMeta, pageMeta } from './route-meta';
+import { HookSidebar } from './ui/hook-sidebar';
 
 const chip =
   'inline-flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[12px] font-medium text-neutral-600 no-underline hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-700 dark:hover:text-neutral-100';
 const activeChip =
   'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-500/10 dark:text-blue-300';
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <div className="landing-page">
       <div className="landing-frame">
         <LandingHeader />
-        <main className="mx-auto w-full max-w-[880px] px-5 py-10 sm:px-8 sm:py-16">{children}</main>
+        <main
+          className={cn(
+            'mx-auto w-full max-w-[880px] px-5 py-10 sm:px-8 sm:py-16',
+            wide && 'xl:grid xl:max-w-[1180px] xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-14',
+          )}
+        >
+          {children}
+        </main>
         <LandingPrompt />
       </div>
     </div>
@@ -123,25 +132,32 @@ export function BlogIndex() {
   );
 }
 
-function ReadingProgress({ content }: { content: RefObject<HTMLDivElement | null> }) {
-  const [state, setState] = useState<{ heading: string; progress: number }>();
-  const reduceMotion = useReducedMotion();
+type Reading = { headings: string[]; index: number; progress: number; inView: boolean };
+
+function useReading(content: RefObject<HTMLDivElement | null>): Reading {
+  const [reading, setReading] = useState<Reading>({
+    headings: [],
+    index: -1,
+    progress: 0,
+    inView: false,
+  });
 
   useEffect(() => {
     const update = () => {
       const node = content.current;
       if (!node) return;
       const box = node.getBoundingClientRect();
-      if (box.top > window.innerHeight / 2 || box.bottom < window.innerHeight / 2) {
-        setState(undefined);
-        return;
-      }
-      let heading = 'Introduction';
-      for (const h of node.querySelectorAll('h2')) {
-        if (h.getBoundingClientRect().top < 120) heading = h.textContent ?? heading;
-      }
-      const progress = Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight)));
-      setState({ heading, progress });
+      const nodes = [...node.querySelectorAll('h2')];
+      let index = -1;
+      nodes.forEach((h, i) => {
+        if (h.getBoundingClientRect().top < 120) index = i;
+      });
+      setReading({
+        headings: nodes.map((h) => h.textContent ?? ''),
+        index,
+        progress: Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight))),
+        inView: box.top <= window.innerHeight / 2 && box.bottom >= window.innerHeight / 2,
+      });
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -152,29 +168,35 @@ function ReadingProgress({ content }: { content: RefObject<HTMLDivElement | null
     };
   }, [content]);
 
+  return reading;
+}
+
+function ReadingProgress({ headings, index, progress, inView }: Reading) {
+  const reduceMotion = useReducedMotion();
+  const heading = headings[index] ?? 'Introduction';
   const circumference = 2 * Math.PI * 9;
   return (
     <AnimatePresence>
-      {state && (
+      {inView && (
         <motion.div
           aria-hidden="true"
           initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed bottom-5 left-1/2 z-40 flex w-[min(360px,calc(100vw-40px))] -translate-x-1/2 items-center gap-3 rounded-full border border-neutral-200 bg-white/90 py-2.5 pr-2.5 pl-5 text-[14px] font-medium text-neutral-900 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/90 dark:text-neutral-100 dark:shadow-none"
+          className="fixed bottom-5 left-1/2 z-40 flex xl:hidden w-[min(360px,calc(100vw-40px))] -translate-x-1/2 items-center gap-3 rounded-full border border-neutral-200 bg-white/90 py-2.5 pr-2.5 pl-5 text-[14px] font-medium text-neutral-900 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/90 dark:text-neutral-100 dark:shadow-none"
         >
           <span className="size-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
           <motion.span
-            key={state.heading}
+            key={heading}
             initial={reduceMotion ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className="min-w-0 flex-1 truncate"
           >
-            {state.heading}
+            {heading}
           </motion.span>
-          <svg viewBox="0 0 24 24" className="size-7 shrink-0 -rotate-90">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-7 shrink-0 -rotate-90">
             <circle
               cx="12"
               cy="12"
@@ -191,7 +213,7 @@ function ReadingProgress({ content }: { content: RefObject<HTMLDivElement | null
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeDasharray={circumference}
-              strokeDashoffset={circumference * (1 - state.progress)}
+              strokeDashoffset={circumference * (1 - progress)}
               className="stroke-blue-600 dark:stroke-blue-400"
             />
           </svg>
@@ -206,78 +228,111 @@ export function BlogArticle() {
   const post = posts.find((item) => item.slug === slug);
   const html = useMemo(() => (post ? (marked.parse(post.body) as string) : ''), [post]);
   const content = useRef<HTMLDivElement>(null);
+  const reading = useReading(content);
+  const reduceMotion = useReducedMotion();
+  const jump = (index: number) =>
+    content.current
+      ?.querySelectorAll('h2')
+      [index]?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   useEffect(() => {
     if (post) applyMeta(blogMeta(post));
   }, [post]);
   if (!post) return <Navigate to="/blog" replace />;
   const related = relatedPosts(posts, post);
   return (
-    <Shell>
-      <Link
-        to="/blog"
-        className="mb-8 inline-flex items-center gap-1.5 text-[13px] text-neutral-500 no-underline hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
-      >
-        <ArrowLeft size={14} aria-hidden="true" /> Back to blog
-      </Link>
-      <article>
-        <header className="mb-8">
-          <div className="mb-4 flex flex-wrap gap-2">
-            {post.tags.map((tag) => (
-              <Link key={tag} to={`/blog/tag/${tagSlug(tag)}`} className={chip}>
-                {tag}
-              </Link>
-            ))}
-          </div>
-          <h1 className="m-0 text-[clamp(30px,4.6vw,46px)] leading-[1.15] font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
-            {post.title}
-          </h1>
-          <p className="mt-4 mb-5 text-[17px] leading-[1.6] text-neutral-600 dark:text-neutral-400">
-            {post.description}
-          </p>
-          <div className="flex flex-wrap gap-4 text-[13px] text-neutral-500 dark:text-neutral-400">
-            <time dateTime={post.date} className="inline-flex items-center gap-1.5">
-              <CalendarDays size={14} aria-hidden="true" />
-              {formatDate(post.date)}
-            </time>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock size={14} aria-hidden="true" />
-              {readingMinutes(post.body)} min read
-            </span>
-          </div>
-        </header>
-        <img
-          src={post.image}
-          alt={post.imageAlt}
-          className="mb-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800"
-        />
-        <div
-          ref={content}
-          className="text-[16px] leading-[1.8] text-neutral-700 dark:text-neutral-300 [&_a]:text-blue-600 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] dark:[&_code]:bg-neutral-800 [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-[18px] [&_h3]:font-medium [&_h3]:text-neutral-900 dark:[&_h3]:text-neutral-100 [&_img]:my-6 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 dark:[&_img]:border-neutral-800 [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_pre]:mb-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-neutral-200 [&_pre]:bg-neutral-50 [&_pre]:p-4 [&_pre]:text-[14px] [&_pre]:leading-[1.7] dark:[&_pre]:border-neutral-800 dark:[&_pre]:bg-neutral-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: posts are Markdown files committed to this repo.
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-      </article>
-      <ReadingProgress content={content} />
-      {related.length > 0 && (
-        <section className="mt-16 border-t border-neutral-200 pt-10 dark:border-neutral-800">
-          <h2 className="mb-6 text-[20px] font-medium text-neutral-900 dark:text-neutral-100">
-            Related posts
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {related.map((item) => (
-              <BlogCard key={item.slug} post={item} />
-            ))}
-          </div>
-        </section>
-      )}
-      <p className="mt-12">
+    <Shell wide>
+      <div className="min-w-0">
         <Link
           to="/blog"
-          className="inline-flex items-center gap-1.5 text-[14px] text-blue-600 dark:text-blue-400"
+          className="mb-8 inline-flex items-center gap-1.5 text-[13px] text-neutral-500 no-underline hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
         >
-          View all posts <ArrowRight size={14} aria-hidden="true" />
+          <ArrowLeft size={14} aria-hidden="true" /> Back to blog
         </Link>
-      </p>
+        <article>
+          <header className="mb-8">
+            <div className="mb-4 flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <Link key={tag} to={`/blog/tag/${tagSlug(tag)}`} className={chip}>
+                  {tag}
+                </Link>
+              ))}
+            </div>
+            <h1 className="m-0 text-[clamp(30px,4.6vw,46px)] leading-[1.15] font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+              {post.title}
+            </h1>
+            <p className="mt-4 mb-5 text-[17px] leading-[1.6] text-neutral-600 dark:text-neutral-400">
+              {post.description}
+            </p>
+            <div className="flex flex-wrap gap-4 text-[13px] text-neutral-500 dark:text-neutral-400">
+              <time dateTime={post.date} className="inline-flex items-center gap-1.5">
+                <CalendarDays size={14} aria-hidden="true" />
+                {formatDate(post.date)}
+              </time>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={14} aria-hidden="true" />
+                {readingMinutes(post.body)} min read
+              </span>
+            </div>
+          </header>
+          <img
+            src={post.image}
+            alt={post.imageAlt}
+            className="mb-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800"
+          />
+          {reading.headings.length > 0 && (
+            <details className="group mb-10 rounded-xl border border-neutral-200 px-4 py-3 xl:hidden dark:border-neutral-800">
+              <summary className="cursor-pointer list-none font-mono text-[12px] tracking-[0.2em] text-neutral-500 uppercase marker:hidden dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
+                On this page{' '}
+                <span className="float-right transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <HookSidebar
+                items={reading.headings}
+                value={reading.index}
+                onChange={jump}
+                className="mt-3"
+              />
+            </details>
+          )}
+          <div
+            ref={content}
+            className="text-[16px] leading-[1.8] text-neutral-700 dark:text-neutral-300 [&_a]:text-blue-600 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] dark:[&_code]:bg-neutral-800 [&_h2]:mt-12 [&_h2]:scroll-mt-6 [&_h2]:mb-4 [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-[18px] [&_h3]:font-medium [&_h3]:text-neutral-900 dark:[&_h3]:text-neutral-100 [&_img]:my-6 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 dark:[&_img]:border-neutral-800 [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_pre]:mb-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-neutral-200 [&_pre]:bg-neutral-50 [&_pre]:p-4 [&_pre]:text-[14px] [&_pre]:leading-[1.7] dark:[&_pre]:border-neutral-800 dark:[&_pre]:bg-neutral-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: posts are Markdown files committed to this repo.
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        </article>
+        <ReadingProgress {...reading} />
+        {related.length > 0 && (
+          <section className="mt-16 border-t border-neutral-200 pt-10 dark:border-neutral-800">
+            <h2 className="mb-6 text-[20px] font-medium text-neutral-900 dark:text-neutral-100">
+              Related posts
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2">
+              {related.map((item) => (
+                <BlogCard key={item.slug} post={item} />
+              ))}
+            </div>
+          </section>
+        )}
+        <p className="mt-12">
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-1.5 text-[14px] text-blue-600 dark:text-blue-400"
+          >
+            View all posts <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </p>
+      </div>
+      {reading.headings.length > 0 && (
+        <aside className="hidden xl:block">
+          <HookSidebar
+            label="On this page"
+            items={reading.headings}
+            value={reading.index}
+            onChange={jump}
+            className="sticky top-10 max-h-[calc(100vh-5rem)] overflow-y-auto pt-24"
+          />
+        </aside>
+      )}
     </Shell>
   );
 }
