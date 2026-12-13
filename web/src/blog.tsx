@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import { marked } from 'marked';
-import { useEffect, useMemo } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import {
   allTags,
@@ -122,10 +123,89 @@ export function BlogIndex() {
   );
 }
 
+function ReadingProgress({ content }: { content: RefObject<HTMLDivElement | null> }) {
+  const [state, setState] = useState<{ heading: string; progress: number }>();
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const update = () => {
+      const node = content.current;
+      if (!node) return;
+      const box = node.getBoundingClientRect();
+      if (box.top > window.innerHeight / 2 || box.bottom < window.innerHeight / 2) {
+        setState(undefined);
+        return;
+      }
+      let heading = 'Introduction';
+      for (const h of node.querySelectorAll('h2')) {
+        if (h.getBoundingClientRect().top < 120) heading = h.textContent ?? heading;
+      }
+      const progress = Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight)));
+      setState({ heading, progress });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [content]);
+
+  const circumference = 2 * Math.PI * 9;
+  return (
+    <AnimatePresence>
+      {state && (
+        <motion.div
+          aria-hidden="true"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="fixed bottom-5 left-1/2 z-40 flex w-[min(360px,calc(100vw-40px))] -translate-x-1/2 items-center gap-3 rounded-full border border-neutral-200 bg-white/90 py-2.5 pr-2.5 pl-5 text-[14px] font-medium text-neutral-900 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/90 dark:text-neutral-100 dark:shadow-none"
+        >
+          <span className="size-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
+          <motion.span
+            key={state.heading}
+            initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className="min-w-0 flex-1 truncate"
+          >
+            {state.heading}
+          </motion.span>
+          <svg viewBox="0 0 24 24" className="size-7 shrink-0 -rotate-90">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              fill="none"
+              strokeWidth="2.5"
+              className="stroke-neutral-200 dark:stroke-neutral-700"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              fill="none"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={circumference * (1 - state.progress)}
+              className="stroke-blue-600 dark:stroke-blue-400"
+            />
+          </svg>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function BlogArticle() {
   const { slug } = useParams();
   const post = posts.find((item) => item.slug === slug);
   const html = useMemo(() => (post ? (marked.parse(post.body) as string) : ''), [post]);
+  const content = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (post) applyMeta(blogMeta(post));
   }, [post]);
@@ -171,11 +251,13 @@ export function BlogArticle() {
           className="mb-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800"
         />
         <div
+          ref={content}
           className="text-[16px] leading-[1.8] text-neutral-700 dark:text-neutral-300 [&_a]:text-blue-600 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] dark:[&_code]:bg-neutral-800 [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-[18px] [&_h3]:font-medium [&_h3]:text-neutral-900 dark:[&_h3]:text-neutral-100 [&_img]:my-6 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 dark:[&_img]:border-neutral-800 [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_pre]:mb-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-neutral-200 [&_pre]:bg-neutral-50 [&_pre]:p-4 [&_pre]:text-[14px] [&_pre]:leading-[1.7] dark:[&_pre]:border-neutral-800 dark:[&_pre]:bg-neutral-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: posts are Markdown files committed to this repo.
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </article>
+      <ReadingProgress content={content} />
       {related.length > 0 && (
         <section className="mt-16 border-t border-neutral-200 pt-10 dark:border-neutral-800">
           <h2 className="mb-6 text-[20px] font-medium text-neutral-900 dark:text-neutral-100">
