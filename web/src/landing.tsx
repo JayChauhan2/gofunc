@@ -353,16 +353,14 @@ export function LandingHeader() {
       <Link className="landing-brand" to="/" aria-label="gofunc.xyz home">
         <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
         <span className="landing-wordmark">
-          gofunc<span className="landing-domain max-[380px]:hidden">.xyz</span>
+          gofunc<span className="landing-domain max-[340px]:hidden">.xyz</span>
         </span>
       </Link>
       <nav
         aria-label="Main navigation"
         className="flex items-center gap-2 max-[540px]:gap-1.5 max-[380px]:gap-1"
       >
-        <ResourcesMenu
-          className={cn(navButton, navSecondary, 'max-[460px]:size-[32px] max-[460px]:px-0')}
-        />
+        <ResourcesMenu className="mr-1 max-[640px]:hidden" />
         <ThemeToggle
           className={cn(
             navButton,

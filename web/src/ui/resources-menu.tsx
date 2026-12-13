@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu';
-import { ChevronDown, LayoutGrid } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router';
 import { cn } from '../lib/utils';
 
@@ -30,13 +30,17 @@ const groups = [
 export function ResourcesMenu({ className }: { className?: string }) {
   return (
     <Menu.Root>
-      <Menu.Trigger aria-label="Resources" className={cn('group', className)}>
-        <LayoutGrid size={16} aria-hidden="true" className="min-[461px]:hidden" />
-        <span className="max-[460px]:hidden">Resources</span>
+      <Menu.Trigger
+        className={cn(
+          'group inline-flex h-10 items-center gap-1 rounded-md px-2 text-[14px] font-medium text-neutral-600 outline-none hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-blue-500/50 data-[popup-open]:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50 dark:data-[popup-open]:text-neutral-50',
+          className,
+        )}
+      >
+        Resources
         <ChevronDown
           size={14}
           aria-hidden="true"
-          className="text-neutral-500 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[popup-open]:rotate-180 motion-reduce:transition-none max-[460px]:hidden dark:text-neutral-400"
+          className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[popup-open]:rotate-180 motion-reduce:transition-none"
         />
       </Menu.Trigger>
       <Menu.Portal>
