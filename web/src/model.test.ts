@@ -44,3 +44,11 @@ test('malformed profile reports are rejected before rendering', () => {
     }),
   ).toThrow();
 });
+
+import { runErrorMessage, runnerUnreachable } from './model';
+
+test('an unreachable runner gets a clear message, not "Failed to fetch"', () => {
+  expect(runErrorMessage(new TypeError('Failed to fetch'))).toBe(runnerUnreachable);
+  expect(runErrorMessage(new DOMException('aborted', 'AbortError'))).toBe('Experiment canceled.');
+  expect(runErrorMessage(new Error('exit status 1'))).toBe('Error: exit status 1');
+});
