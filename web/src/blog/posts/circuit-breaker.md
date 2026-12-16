@@ -2,7 +2,7 @@
 title: Circuit Breakers in Go: Stop Calling the Service That Is Already Down
 description: When a dependency fails, every retry you send makes the outage worse. Here is a circuit breaker in about 40 lines of Go, the one-line bug that turns it back into a retry loop, and the race hiding in its half-open state.
 image: /blog/circuit-breaker/cover.webp
-imageAlt: Ink drawing of a pipe with a tripped breaker valve, blue water held back on one side and a single blue drop passing through a thin probe line toward a cracked pump
+imageAlt: Ink drawing of a pipe with a tripped breaker valve and a lit blue warning lamp, blue water held back on one side and a single blue drop passing through a thin probe line toward a cracked pump
 tags: Go concurrency, Circuit breaker, Resilience, sync.Mutex, Tutorial
 date: 2026-12-17
 published: true

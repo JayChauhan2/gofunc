@@ -34,6 +34,16 @@
     <mask id="trailMask" maskContentUnits="userSpaceOnUse">
       <rect x="806" y="706" width="64" height="28" fill="url(#right)" />
     </mask>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0.2" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </radialGradient>
+    <mask id="haloMask" maskContentUnits="userSpaceOnUse">
+      <circle cx="832" cy="524" r="36" fill="url(#glow)" />
+    </mask>
+    <mask id="lampMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="880" cy="720" rx="34" ry="22" fill="url(#glow)" />
+    </mask>
     <mask id="groundMask" maskContentUnits="userSpaceOnUse">
       <ellipse cx="800" cy="770" rx="560" ry="26" fill="url(#fade)" />
     </mask>
@@ -65,7 +75,10 @@
   </g>
 
   <g id="held">
-    <rect x="240" y="588" width="440" height="24" fill="url(#accentDots)" mask="url(#heldMask)" />
+    <rect x="240" y="586" width="450" height="28" fill="url(#accentDots)" mask="url(#heldMask)" />
+    <rect x="614" y="592" width="76" height="16" fill="#2563eb" />
+    <path d="M560 630 V690 Q560 720 590 720 H760" fill="none" stroke="url(#accentDots)" stroke-width="14" />
+    <path d="M800 720 H862" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" />
   </g>
 
   <g id="pump" stroke="#111" stroke-width="3" stroke-linejoin="round">
@@ -119,7 +132,16 @@
 
   <g id="probe">
     <rect x="806" y="712" width="62" height="16" fill="url(#accentDots)" mask="url(#trailMask)" />
-    <ellipse cx="880" cy="720" rx="18" ry="7" fill="#2563eb" />
+    <ellipse cx="880" cy="720" rx="34" ry="22" fill="url(#accentDots)" mask="url(#lampMask)" />
+    <ellipse cx="880" cy="720" rx="20" ry="8" fill="#2563eb" />
+  </g>
+
+  <g id="lamp">
+    <circle cx="832" cy="524" r="36" fill="url(#accentDots)" mask="url(#haloMask)" />
+    <rect x="820" y="536" width="24" height="16" rx="3" fill="#fff" stroke="#111" stroke-width="3" />
+    <rect x="820" y="536" width="24" height="16" rx="3" fill="url(#stipple)" />
+    <circle cx="832" cy="524" r="13" fill="#2563eb" stroke="#111" stroke-width="3" />
+    <path d="M826 519 A7 7 0 0 1 834 516" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
   </g>
   </g>
 </svg>
