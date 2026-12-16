@@ -142,7 +142,7 @@ export function BlogIndex() {
   const tags = allTags(posts);
   const tag = tagParam ? tags.find((item) => tagSlug(item) === tagParam) : undefined;
   const shown = tag ? posts.filter((post) => post.tags.includes(tag)) : posts;
-  const featured = tag ? undefined : (shown.find((post) => post.featured) ?? shown[0]);
+  const featured = tag ? undefined : shown[0];
   const rest = shown.filter((post) => post !== featured);
   useEffect(() => {
     applyMeta(tag ? blogTagMeta(tag, tagSlug(tag)) : pageMeta('/blog'));
