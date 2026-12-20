@@ -54,7 +54,7 @@ const editors: { name: string; lead: string; file?: string; code: string; check:
     code: 'codex mcp add gofunc -- gofunc mcp',
     check: (
       <>
-        Run <Kbd>/mcp</Kbd> in Codex. gofunc should be listed with five tools.
+        Run <Kbd>/mcp</Kbd> in Codex. gofunc should be listed with six tools.
       </>
     ),
   },

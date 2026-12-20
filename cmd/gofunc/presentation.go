@@ -23,6 +23,7 @@ const helpText = `gofunc
   diff [-markdown] <before.json> <after.json>
   inspect <trace or pprof file>
   attach [-seconds 5] <host:port>  (capture a running service through net/http/pprof)
+  leaks [-interval 10s] [-samples 3] [-fail] <host:port>  (find goroutine leaks in a running service)
   request  (JSON request on stdin)
   mcp  (MCP server on stdio for AI assistants)
   version

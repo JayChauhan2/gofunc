@@ -36,7 +36,7 @@ func TestMCPInspectTrace(t *testing.T) {
 	}
 	defer func() { _ = session.Close() }()
 	tools, err := session.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 5 {
+	if err != nil || len(tools.Tools) != 6 {
 		t.Fatalf("tools: %v %v", tools, err)
 	}
 	res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "inspect", Arguments: map[string]any{"path": path}})
