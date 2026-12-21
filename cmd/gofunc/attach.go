@@ -37,13 +37,7 @@ func captureService(ctx context.Context, target string, seconds int) (*experimen
 	if seconds < 1 || seconds > 60 {
 		return nil, errors.New("seconds must be 1 to 60")
 	}
-	base := strings.TrimSuffix(strings.TrimSuffix(target, "/"), "/debug/pprof")
-	if strings.HasPrefix(base, ":") {
-		base = "127.0.0.1" + base
-	}
-	if !strings.Contains(base, "://") {
-		base = "http://" + base
-	}
+	base := pprofBase(target)
 	endpoints := []struct{ name, path string }{
 		{"trace", fmt.Sprintf("/debug/pprof/trace?seconds=%d", seconds)},
 		{"cpu", fmt.Sprintf("/debug/pprof/profile?seconds=%d", seconds)},
@@ -78,6 +72,18 @@ func captureService(ctx context.Context, target string, seconds int) (*experimen
 		}
 	}
 	return r, nil
+}
+
+// pprofBase turns host:port, :port or a URL into the address that serves /debug/pprof.
+func pprofBase(target string) string {
+	base := strings.TrimSuffix(strings.TrimSuffix(target, "/"), "/debug/pprof")
+	if strings.HasPrefix(base, ":") {
+		base = "127.0.0.1" + base
+	}
+	if !strings.Contains(base, "://") {
+		base = "http://" + base
+	}
+	return base
 }
 
 func fetch(ctx context.Context, client *http.Client, url string) ([]byte, error) {

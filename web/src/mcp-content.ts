@@ -1,7 +1,7 @@
 // The MCP page, shared by the React page and the build-time prerender.
 
 export const mcpLede =
-  'gofunc mcp gives Claude Code, Cursor, VS Code, Codex and other MCP clients five Go runtime tools. Your assistant runs a lab, your tests or a live service under the Go execution tracer and answers from what the runtime recorded: which goroutines waited, on what, for how long, and where.';
+  'gofunc mcp gives Claude Code, Cursor, VS Code, Codex and other MCP clients six Go runtime tools. Your assistant runs a lab, your tests or a live service under the Go execution tracer and answers from what the runtime recorded: which goroutines waited, on what, for how long, and where.';
 
 export const mcpHighlights: [string, string][] = [
   [
@@ -55,6 +55,17 @@ export const mcpTools: McpTool[] = [
     returns: 'The report path and the same summary as run.',
   },
   {
+    name: 'leaks',
+    does: 'Finds goroutine leaks in a running Go program that serves net/http/pprof. Use it when memory or the goroutine count keeps climbing.',
+    args: [
+      ['target', 'Address of the program, for example localhost:6060.'],
+      ['interval', 'Seconds between samples, 1 to 3600. Default 10.'],
+      ['samples', 'Goroutine snapshots to take, 3 to 100. Default 3.'],
+    ],
+    returns:
+      'Stacks whose goroutine count rose in every sample and, for programs built with Go 1.27 or later, goroutines the runtime proved can never wake up.',
+  },
+  {
     name: 'inspect',
     does: 'Summarizes a saved gofunc report, a runtime/trace file or a pprof profile.',
     args: [
@@ -79,6 +90,7 @@ export const mcpPrompts: [string, string][] = [
   ['run', 'Run go test ./internal/cache in this repo under the tracer. What blocks?'],
   ['run', 'Run go test ./... with the race detector and explain any race it finds.'],
   ['attach', 'Attach to localhost:6060 for 10 seconds. Is anything stuck?'],
+  ['leaks', 'Check localhost:6060 for goroutine leaks. Where are they stuck?'],
   ['inspect', 'Inspect cpu.pprof and list the five hottest functions.'],
   ['diff', 'Diff before.json and after.json. Did my fix cut channel waits?'],
 ];

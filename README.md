@@ -27,6 +27,7 @@ gofunc is a free, open source (MIT) tool that shows what a Go program did while 
 | Compare a run before and after a change | [Compare](https://gofunc.xyz/lab/compare) |
 | Learn Go concurrency or prepare for a Golang interview | [47 labs](https://gofunc.xyz/lab/learn), [interview practice](https://gofunc.xyz/lab/interview) |
 | Observe a running service without a restart | `gofunc attach localhost:6060` |
+| Find goroutine leaks in a running service | `gofunc leaks localhost:6060` |
 | Let Claude Code, Cursor or another AI assistant read your traces | `gofunc mcp`, see [MCP server](https://gofunc.xyz/mcp) |
 
 ## Capture your first trace
@@ -91,6 +92,13 @@ gofunc attach localhost:6060 > live.gofunc.json
 gofunc open live.gofunc.json
 ```
 
+When the goroutine count of that service keeps climbing, `leaks` finds the line. It takes goroutine snapshots, 3 by default and 10 seconds apart, and lists the stacks whose count rose in every one. If the service was built with Go 1.27 or later, it also lists the goroutines the runtime proved can never wake up. Add `-fail` to exit with an error when it finds either, for example after a load test in CI.
+
+```sh
+gofunc leaks localhost:6060
+gofunc leaks -interval 1m -samples 5 -fail localhost:6060
+```
+
 | Question | Tool | What to inspect |
 | --- | --- | --- |
 | Which goroutine waited? | `trace` | State transitions, elapsed intervals, recorded processor and OS thread |
@@ -116,7 +124,7 @@ Local workloads run with your user permissions. Choose a workload that finishes 
 claude mcp add gofunc -- gofunc mcp
 ```
 
-Other MCP clients take the command `gofunc` with the argument `mcp`. The server offers five tools: `list_labs`, `run` (a lab or a local project, saving the full report), `attach` (a running service), `inspect` (a report, trace or pprof file), and `diff` (two trace reports). Each summary lists wait reasons, goroutines still blocked when the capture ended, and top profile functions. `run` executes code with your user permissions.
+Other MCP clients take the command `gofunc` with the argument `mcp`. The server offers six tools: `list_labs`, `run` (a lab or a local project, saving the full report), `attach` (a running service), `leaks` (goroutine leaks in a running service), `inspect` (a report, trace or pprof file), and `diff` (two trace reports). Each summary lists wait reasons, goroutines still blocked when the capture ended, and top profile functions. `run` executes code with your user permissions.
 
 ## Run the interfaces locally
 
@@ -253,7 +261,7 @@ No. The browser lab parses traces and profiles locally with a WebAssembly build 
 
 ### How do I find a goroutine leak with it?
 
-Capture a trace, then look for goroutines still waiting on `chan send` or `chan receive` at the end of the run, and compare two captures taken minutes apart. The [goroutine leak walkthrough](https://gofunc.xyz/blog/goroutine-leaks) shows a real example and the fix.
+For a running service, run `gofunc leaks localhost:6060`. Otherwise capture a trace, then look for goroutines still waiting on `chan send` or `chan receive` at the end of the run, and compare two captures taken minutes apart. The [goroutine leak walkthrough](https://gofunc.xyz/blog/goroutine-leaks) shows a real example and the fix.
 
 ### Can I use it for Golang interview prep?
 

@@ -21,7 +21,7 @@ import (
 )
 
 const mcpInstructions = `gofunc captures Go execution traces and pprof profiles and summarizes them.
-Use run to execute a built-in lab or a local Go project, attach to capture a running program that serves net/http/pprof, inspect to summarize a saved report, trace or pprof file, and diff to compare two saved trace reports.
+Use run to execute a built-in lab or a local Go project, attach to capture a running program that serves net/http/pprof, leaks to find goroutine leaks in one, inspect to summarize a saved report, trace or pprof file, and diff to compare two saved trace reports.
 run executes code with the user's permissions. Every run saves its full report to a file that diff and inspect accept and that https://gofunc.xyz/lab can import.`
 
 type runArgs struct {
@@ -41,6 +41,12 @@ type pathArgs struct {
 type attachArgs struct {
 	Target  string `json:"target" jsonschema:"address of a running program that serves net/http/pprof, for example localhost:6060"`
 	Seconds int    `json:"seconds,omitempty" jsonschema:"capture length in seconds, 1 to 60, default 5"`
+}
+
+type leaksArgs struct {
+	Target   string `json:"target" jsonschema:"address of a running program that serves net/http/pprof, for example localhost:6060"`
+	Interval int    `json:"interval,omitempty" jsonschema:"seconds between samples, 1 to 3600, default 10"`
+	Samples  int    `json:"samples,omitempty" jsonschema:"goroutine snapshots to take, 3 to 100, default 3"`
 }
 
 type diffArgs struct {
@@ -102,6 +108,20 @@ func newMCPServer() *mcp.Server {
 				return nil, nil, err
 			}
 			return text("Saved report: " + path + "\n\n" + summary(r)), nil, nil
+		})
+	mcp.AddTool(s, &mcp.Tool{Name: "leaks", Description: "Find goroutine leaks in a running Go program that serves net/http/pprof: stacks whose goroutine count keeps growing across samples, and goroutines the Go 1.27+ runtime proves can never wake up. Use this when memory or the goroutine count climbs. Takes interval x (samples - 1) seconds."},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in leaksArgs) (*mcp.CallToolResult, any, error) {
+			if in.Interval == 0 {
+				in.Interval = 10
+			}
+			if in.Samples == 0 {
+				in.Samples = 3
+			}
+			r, err := findLeaks(ctx, in.Target, time.Duration(in.Interval)*time.Second, in.Samples)
+			if err != nil {
+				return nil, nil, err
+			}
+			return text(r.String()), nil, nil
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "inspect", Description: "Summarize a saved gofunc report, a runtime/trace file, or a pprof profile."},
 		func(_ context.Context, _ *mcp.CallToolRequest, in pathArgs) (*mcp.CallToolResult, any, error) {

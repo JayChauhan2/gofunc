@@ -79,7 +79,7 @@ export function McpPage() {
           </section>
 
           <section className={section} aria-labelledby="tools-title">
-            <h2 id="tools-title">Five tools</h2>
+            <h2 id="tools-title">Six tools</h2>
             <p className={lead}>
               Your assistant picks the tool and fills in the arguments. You never call them by name.
             </p>

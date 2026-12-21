@@ -94,6 +94,8 @@ func run(ctx context.Context, args []string) error {
 		return serveMCP(ctx)
 	case "attach":
 		return attach(ctx, args[1:])
+	case "leaks":
+		return leaks(ctx, args[1:], os.Stdout)
 	}
 	set := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	req := server.RunRequest{Request: experiment.Request{Mode: args[0]}}

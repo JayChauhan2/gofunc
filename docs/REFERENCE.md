@@ -48,6 +48,20 @@ References: [Go command](https://pkg.go.dev/cmd/go),
 [runtime metrics](https://pkg.go.dev/runtime/metrics), and
 [Go diagnostics](https://go.dev/doc/diagnostics).
 
+## Goroutine Leaks In A Running Service
+
+`gofunc leaks [-interval 10s] [-samples 3] [-fail] <host:port>` reads
+`/debug/pprof/goroutine` from a service that imports `net/http/pprof` and
+groups goroutines by exact stack, including line numbers.
+
+| Section | Evidence | Limits |
+| --- | --- | --- |
+| Leaked | The runtime's `goroutineleak` profile: the garbage collector found that nothing live can reach what the goroutine waits on | Needs a service built with Go 1.27 or later. Misses leaks on channels or locks that live code can still reach, such as a global. Reading it runs a garbage collection in the service |
+| Growing | The stack's count rose in every sample | Rising load looks the same. A leak slower than one goroutine per interval needs a longer `-interval` |
+
+`-fail` exits with status 1 when either section has an entry. `-samples` takes
+3 to 100 and `-interval` up to `1h`.
+
 ## Website And Hosted Labs
 
 `make web` produces `dist`, including the browser parser. `vercel.json` configures
