@@ -28,6 +28,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.gofunc.xyz"
+        }
+      ],
+      "destination": "https://gofunc.xyz/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
